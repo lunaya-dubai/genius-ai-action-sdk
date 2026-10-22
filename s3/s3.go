@@ -72,6 +72,40 @@ func PutBytes(ctx context.Context, c EnvConfig, key string, data []byte) error {
 	return err
 }
 
+// GetBytes downloads an object into memory.
+func GetBytes(ctx context.Context, c EnvConfig, key string) ([]byte, error) {
+	client, err := Client(c)
+	if err != nil {
+		return nil, err
+	}
+	out, err := client.GetObject(ctx, &aws3.GetObjectInput{
+		Bucket: aws.String(c.Bucket),
+		Key:    aws.String(strings.TrimPrefix(key, "/")),
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer out.Body.Close()
+	var buf bytes.Buffer
+	if _, err := buf.ReadFrom(out.Body); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// DeleteObject removes an object. Missing keys are not an error.
+func DeleteObject(ctx context.Context, c EnvConfig, key string) error {
+	client, err := Client(c)
+	if err != nil {
+		return err
+	}
+	_, err = client.DeleteObject(ctx, &aws3.DeleteObjectInput{
+		Bucket: aws.String(c.Bucket),
+		Key:    aws.String(strings.TrimPrefix(key, "/")),
+	})
+	return err
+}
+
 // NewFS builds an afero filesystem from explicit settings.
 func NewFS(c EnvConfig) (afero.Fs, error) {
 	if !c.ok() {
