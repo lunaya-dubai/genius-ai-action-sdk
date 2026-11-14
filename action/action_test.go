@@ -110,6 +110,53 @@ func TestNormalizeIconURL(t *testing.T) {
 	}
 }
 
+func TestNormalizeResources(t *testing.T) {
+	got, err := action.NormalizeResources(action.Resources{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.CPU != action.DefaultResources.CPU || got.Memory != action.DefaultResources.Memory {
+		t.Fatalf("defaults not applied: %+v", got)
+	}
+	got, err = action.NormalizeResources(action.Resources{CPU: 500, Memory: 1024, GPU: 1, GPUType: "nvidia.com/gpu"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.CPU != 500 || got.Memory != 1024 || got.GPU != 1 || got.GPUType != "nvidia.com/gpu" {
+		t.Fatalf("declared profile changed: %+v", got)
+	}
+	for _, bad := range []action.Resources{
+		{CPU: -1},
+		{Memory: -1},
+		{GPU: -1},
+		{GPUType: "gpu"},
+	} {
+		if _, err := action.NormalizeResources(bad); err == nil {
+			t.Fatalf("accepted %+v", bad)
+		}
+	}
+}
+
+func TestDescribeResources(t *testing.T) {
+	doc, err := action.Describe[sampleIn, sampleOut](action.Meta{
+		Name: "Sample", Version: "1.0.0",
+		Resources: action.Resources{CPU: 250, Memory: 512},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if doc.Resources.CPU != 250 || doc.Resources.Memory != 512 {
+		t.Fatalf("resources: %+v", doc.Resources)
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"resources":{"cpu_milli":250,"memory_mib":512}`) {
+		t.Fatalf("resources not on the wire: %s", raw)
+	}
+}
+
 func TestSchemaForEnumTag(t *testing.T) {
 	type in struct {
 		Method string `json:"method" jsonschema:"HTTP method" enum:"GET,POST,PUT"`

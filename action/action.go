@@ -58,7 +58,54 @@ type Meta struct {
 	Categories []string `json:"categories,omitempty"`
 	// IconURL is an optional public http(s) image for the palette and canvas.
 	IconURL string `json:"icon_url,omitempty"`
+	// Resources declares what one container of this action needs. The runtime
+	// sizes the pod from it and bills the org for it. Zero values fall back to
+	// the platform default profile.
+	Resources Resources `json:"resources,omitempty"`
 }
+
+// Resources is an action's compute footprint for a single container.
+//
+// The runtime sets the container request to the declared profile (this is the
+// floor the org is always charged for, and what ResourceQuota accounting uses)
+// and the limit to the profile scaled by the platform burst factor, so a step
+// may exceed its reservation and be billed for the excess.
+type Resources struct {
+	// CPU is the request in millicores (e.g. 250 = 0.25 CPU). Default 100.
+	CPU int64 `json:"cpu_milli,omitempty"`
+	// Memory is the request in MiB. Default 256.
+	Memory int64 `json:"memory_mib,omitempty"`
+	// GPU is the number of accelerators to request. 0 means none.
+	GPU int64 `json:"gpu,omitempty"`
+	// GPUType is the accelerator resource name suffix, e.g. "nvidia.com/gpu".
+	// Empty means the platform default accelerator resource.
+	GPUType string `json:"gpu_type,omitempty"`
+}
+
+// NormalizeResources fills zero fields from the platform default profile and
+// clamps negative or absurd values. It does not apply the burst factor: the
+// caller owns that policy.
+func NormalizeResources(r Resources) (Resources, error) {
+	if r.CPU < 0 || r.Memory < 0 || r.GPU < 0 {
+		return Resources{}, fmt.Errorf("resources cannot be negative (cpu_milli=%d memory_mib=%d gpu=%d)", r.CPU, r.Memory, r.GPU)
+	}
+	if r.CPU == 0 {
+		r.CPU = DefaultResources.CPU
+	}
+	if r.Memory == 0 {
+		r.Memory = DefaultResources.Memory
+	}
+	if r.GPUType != "" {
+		if _, err := url.Parse("scheme://" + r.GPUType); err != nil || !strings.Contains(r.GPUType, "/") {
+			return Resources{}, fmt.Errorf("gpu_type %q must be a qualified resource name (domain/name)", r.GPUType)
+		}
+	}
+	return r, nil
+}
+
+// DefaultResources is the profile applied when an action declares none.
+// Deliberately small: an action that needs more should say so.
+var DefaultResources = Resources{CPU: 100, Memory: 256}
 
 // Document is the machine-readable describe payload printed for --describe.
 type Document struct {
@@ -67,6 +114,7 @@ type Document struct {
 	Description  string          `json:"description,omitempty"`
 	Categories   []string        `json:"categories,omitempty"`
 	IconURL      string          `json:"icon_url,omitempty"`
+	Resources    Resources       `json:"resources,omitempty"`
 	InputSchema  json.RawMessage `json:"input_schema"`
 	OutputSchema json.RawMessage `json:"output_schema"`
 }
@@ -287,12 +335,17 @@ func Describe[In, Out any](meta Meta) (Document, error) {
 	if err != nil {
 		return Document{}, err
 	}
+	res, err := NormalizeResources(meta.Resources)
+	if err != nil {
+		return Document{}, err
+	}
 	return Document{
 		Name:         meta.Name,
 		Version:      meta.Version,
 		Description:  meta.Description,
 		Categories:   NormalizeCategories(meta.Categories),
 		IconURL:      icon,
+		Resources:    res,
 		InputSchema:  inSchema,
 		OutputSchema: outSchema,
 	}, nil
