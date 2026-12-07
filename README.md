@@ -91,7 +91,7 @@ Method string `json:"method" jsonschema:"HTTP method" enum:"GET,POST,PUT,PATCH,D
 
 ## Mode-dependent fields (`when`)
 
-When one enum field switches which other inputs apply (Branch `mode`, ProductCall `operation`), tag those fields:
+When one enum field switches which other inputs apply (Branch `mode`, ProductCall `rpc`), tag those fields:
 
 ```go
 Mode string `json:"mode" enum:"if,switch"`
