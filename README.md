@@ -79,6 +79,26 @@ Set `Meta.IconURL` to a public `http` or `https` image. `--describe` emits `"ico
 IconURL: "https://s3.geniusai.io/genai/public/svg/gmail.svg",
 ```
 
+## Platform resource types
+
+Action inputs/outputs can use the same platform type ids as workflow parameters
+(`decision`, `decision_ref`, `agent_ref`, `credential_ref`, … — see
+`genius/types/v1/registry.json`). Tag a field:
+
+```go
+type Input struct {
+	DecisionID string         `json:"decisionId" jsonschema:"Decision to process" platform:"decision_ref"`
+	Snapshot   map[string]any `json:"snapshot,omitempty" platform:"decision"` // shallow value
+}
+```
+
+`--describe` emits the registry wire shape (`string` for refs, shallow object
+for values) plus `"x-platform-type": "decision_ref"` so the workflow canvas
+shows typed Action pins. Unknown ids fail at describe/run time.
+
+`FileRef` / `SecretRef` stay as `x-genai.kind` file/secret ports; use
+`platform:"credential_ref"` on a string when the pin should be a credential id.
+
 ## Enum fields
 
 `google/jsonschema-go` treats `jsonschema` tags as descriptions only. For closed string sets, add a separate tag:

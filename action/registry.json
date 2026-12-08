@@ -1,0 +1,675 @@
+{
+  "types": [
+    {
+      "id": "string",
+      "category": "primitive",
+      "display_name": "String",
+      "description": "UTF-8 text.",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "number",
+      "category": "primitive",
+      "display_name": "Number",
+      "description": "JSON number.",
+      "json_schema_type": "number"
+    },
+    {
+      "id": "integer",
+      "category": "primitive",
+      "display_name": "Integer",
+      "description": "JSON integer.",
+      "json_schema_type": "integer"
+    },
+    {
+      "id": "boolean",
+      "category": "primitive",
+      "display_name": "Boolean",
+      "description": "JSON boolean.",
+      "json_schema_type": "boolean"
+    },
+    {
+      "id": "object",
+      "category": "primitive",
+      "display_name": "Object",
+      "description": "JSON object.",
+      "json_schema_type": "object"
+    },
+    {
+      "id": "array",
+      "category": "primitive",
+      "display_name": "Array",
+      "description": "JSON array.",
+      "json_schema_type": "array"
+    },
+    {
+      "id": "decision",
+      "category": "resource_value",
+      "display_name": "Decision",
+      "description": "Shallow Decision resource value.",
+      "resource": "decision",
+      "ref_type_id": "decision_ref",
+      "acl_resource": "decision",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "owner_user_id": {
+            "type": "string",
+            "description": "User id ref (not expanded)."
+          },
+          "category": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scope": {
+            "type": "string"
+          },
+          "supersedes_decision_id": {
+            "type": "string",
+            "description": "Decision ref (not expanded)."
+          },
+          "work_type_key": {
+            "type": "string",
+            "description": "WorkType key ref (not expanded)."
+          },
+          "reviewed_by_user_id": {
+            "type": "string",
+            "description": "User id ref (not expanded)."
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "decision_ref",
+      "category": "resource_ref",
+      "display_name": "Decision ref",
+      "description": "Id (or stable key) of a Decision.",
+      "resource": "decision",
+      "value_type_id": "decision",
+      "acl_resource": "decision",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "agent",
+      "category": "resource_value",
+      "display_name": "Agent",
+      "description": "Shallow Agent resource value.",
+      "resource": "agent",
+      "ref_type_id": "agent_ref",
+      "acl_resource": "agent",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "owner_user_id": {
+            "type": "string",
+            "description": "User id ref (not expanded)."
+          },
+          "agent_user_id": {
+            "type": "string",
+            "description": "IAM user id ref (not expanded)."
+          },
+          "health": {
+            "type": "string"
+          },
+          "active_jobs": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "agent_ref",
+      "category": "resource_ref",
+      "display_name": "Agent ref",
+      "description": "Id (or stable key) of a Agent.",
+      "resource": "agent",
+      "value_type_id": "agent",
+      "acl_resource": "agent",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "credential",
+      "category": "resource_value",
+      "display_name": "Credential",
+      "description": "Shallow Credential resource value (never includes secrets).",
+      "resource": "credential",
+      "ref_type_id": "credential_ref",
+      "acl_resource": "credential",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "oauth_email": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "credential_ref",
+      "category": "resource_ref",
+      "display_name": "Credential ref",
+      "description": "Id (or stable key) of a Credential.",
+      "resource": "credential",
+      "value_type_id": "credential",
+      "acl_resource": "credential",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "case",
+      "category": "resource_value",
+      "display_name": "Case",
+      "description": "Shallow Case resource value.",
+      "resource": "case",
+      "ref_type_id": "case_ref",
+      "acl_resource": "case",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "decision_id": {
+            "type": "string",
+            "description": "Decision ref (not expanded)."
+          },
+          "product_workflow_id": {
+            "type": "string",
+            "description": "Workflow ref (not expanded)."
+          },
+          "priority": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "case_ref",
+      "category": "resource_ref",
+      "display_name": "Case ref",
+      "description": "Id (or stable key) of a Case.",
+      "resource": "case",
+      "value_type_id": "case",
+      "acl_resource": "case",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "department",
+      "category": "resource_value",
+      "display_name": "Department",
+      "description": "Shallow Department resource value.",
+      "resource": "department",
+      "ref_type_id": "department_ref",
+      "acl_resource": "department",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": "string",
+            "description": "Department ref (not expanded)."
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "department_ref",
+      "category": "resource_ref",
+      "display_name": "Department ref",
+      "description": "Id (or stable key) of a Department.",
+      "resource": "department",
+      "value_type_id": "department",
+      "acl_resource": "department",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "position",
+      "category": "resource_value",
+      "display_name": "Position",
+      "description": "Shallow Position resource value.",
+      "resource": "position",
+      "ref_type_id": "position_ref",
+      "acl_resource": "position",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": "string",
+            "description": "Department ref (not expanded)."
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "manager_position_id": {
+            "type": "string",
+            "description": "Position ref (not expanded)."
+          },
+          "active_employee_id": {
+            "type": "string",
+            "description": "Employee ref (not expanded)."
+          },
+          "state": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "position_ref",
+      "category": "resource_ref",
+      "display_name": "Position ref",
+      "description": "Id (or stable key) of a Position.",
+      "resource": "position",
+      "value_type_id": "position",
+      "acl_resource": "position",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "employee",
+      "category": "resource_value",
+      "display_name": "Employee",
+      "description": "Shallow Employee resource value.",
+      "resource": "employee",
+      "ref_type_id": "employee_ref",
+      "acl_resource": "employee",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "User id ref (not expanded)."
+          },
+          "status": {
+            "type": "string"
+          },
+          "employment_type": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "employee_ref",
+      "category": "resource_ref",
+      "display_name": "Employee ref",
+      "description": "Id (or stable key) of a Employee.",
+      "resource": "employee",
+      "value_type_id": "employee",
+      "acl_resource": "employee",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "job_description",
+      "category": "resource_value",
+      "display_name": "Job description",
+      "description": "Shallow JobDescription resource value.",
+      "resource": "job_description",
+      "ref_type_id": "job_description_ref",
+      "acl_resource": "job_description",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "position_id": {
+            "type": "string",
+            "description": "Position ref (not expanded)."
+          },
+          "key": {
+            "type": "string"
+          },
+          "current_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "job_description_ref",
+      "category": "resource_ref",
+      "display_name": "Job description ref",
+      "description": "Id (or stable key) of a Job description.",
+      "resource": "job_description",
+      "value_type_id": "job_description",
+      "acl_resource": "job_description",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "team",
+      "category": "resource_value",
+      "display_name": "Team",
+      "description": "Shallow Team resource value.",
+      "resource": "team",
+      "ref_type_id": "team_ref",
+      "acl_resource": "team",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "member_count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "team_ref",
+      "category": "resource_ref",
+      "display_name": "Team ref",
+      "description": "Id (or stable key) of a Team.",
+      "resource": "team",
+      "value_type_id": "team",
+      "acl_resource": "team",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "work_type",
+      "category": "resource_value",
+      "display_name": "Work type",
+      "description": "Shallow WorkType resource value. Refs use the stable key.",
+      "resource": "work_type",
+      "ref_type_id": "work_type_ref",
+      "acl_resource": "",
+      "acl_action": "",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "org_id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "team_id": {
+            "type": "string",
+            "description": "Team ref (not expanded)."
+          },
+          "owner_position_id": {
+            "type": "string",
+            "description": "Position ref (not expanded)."
+          },
+          "state": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "key"
+        ]
+      }
+    },
+    {
+      "id": "work_type_ref",
+      "category": "resource_ref",
+      "display_name": "Work type ref",
+      "description": "Stable WorkType key.",
+      "resource": "work_type",
+      "value_type_id": "work_type",
+      "acl_resource": "",
+      "acl_action": "",
+      "json_schema_type": "string"
+    },
+    {
+      "id": "workflow",
+      "category": "resource_value",
+      "display_name": "Workflow",
+      "description": "Shallow ProductWorkflow resource value.",
+      "resource": "workflow",
+      "ref_type_id": "workflow_ref",
+      "acl_resource": "workflow",
+      "acl_action": "read",
+      "shallow_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "function": {
+            "type": "boolean"
+          },
+          "owner_user_id": {
+            "type": "string",
+            "description": "User id ref (not expanded)."
+          },
+          "scope": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "template_key": {
+            "type": "string"
+          },
+          "template_version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "workflow_ref",
+      "category": "resource_ref",
+      "display_name": "Workflow ref",
+      "description": "Id (or stable key) of a Workflow.",
+      "resource": "workflow",
+      "value_type_id": "workflow",
+      "acl_resource": "workflow",
+      "acl_action": "read",
+      "json_schema_type": "string"
+    }
+  ]
+}

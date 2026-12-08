@@ -162,6 +162,10 @@ func WriteOutput(w io.Writer, v any) error {
 //
 // Mode-dependent fields: add when:"disc=v1,v2" so the canvas can hide unused
 // properties. Emitted as x-genai.when on that property (field + in).
+//
+// Platform resource types: add platform:"decision_ref" (or any id from
+// genius/types/v1/registry.json). Emits the matching JSON Schema wire shape and
+// x-platform-type so the workflow canvas can show typed Action pins.
 func SchemaFor(v any) (json.RawMessage, error) {
 	if v == nil {
 		return append(json.RawMessage(nil), emptyObjectSchema...), nil
@@ -191,9 +195,10 @@ func SchemaFor(v any) (json.RawMessage, error) {
 	return json.Marshal(schema)
 }
 
-// applySchemaTags walks exported struct fields and applies enum:"a,b,c" and
-// when:"disc=v1,v2" onto matching schema properties. Anonymous embeddings share
-// the parent property map; named nested structs recurse into their property schema.
+// applySchemaTags walks exported struct fields and applies enum:"a,b,c",
+// when:"disc=v1,v2", and platform:"decision_ref" onto matching schema properties.
+// Anonymous embeddings share the parent property map; named nested structs
+// recurse into their property schema.
 func applySchemaTags(t reflect.Type, schema *jsonschema.Schema, discs map[string]struct{}) error {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
@@ -220,6 +225,13 @@ func applySchemaTags(t reflect.Type, schema *jsonschema.Schema, discs map[string
 			continue
 		}
 		prop := schema.Properties[name]
+		platformTag := strings.TrimSpace(f.Tag.Get("platform"))
+		if platformTag != "" {
+			if _, err := applyPlatformTag(f.Name, platformTag, &prop); err != nil {
+				return err
+			}
+			schema.Properties[name] = prop
+		}
 		enumTag := strings.TrimSpace(f.Tag.Get("enum"))
 		if enumTag != "" {
 			vals, err := parseCommaList(enumTag)
@@ -256,7 +268,7 @@ func applySchemaTags(t reflect.Type, schema *jsonschema.Schema, discs map[string
 		for ft.Kind() == reflect.Pointer {
 			ft = ft.Elem()
 		}
-		if ft.Kind() == reflect.Struct && schema.Properties[name] != nil {
+		if ft.Kind() == reflect.Struct && schema.Properties[name] != nil && platformTag == "" {
 			if err := applySchemaTags(ft, schema.Properties[name], discs); err != nil {
 				return err
 			}

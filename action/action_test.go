@@ -284,6 +284,65 @@ func TestSchemaForWhenTagRejectsEmptyToken(t *testing.T) {
 	}
 }
 
+func TestSchemaForPlatformRefAndValue(t *testing.T) {
+	type in struct {
+		DecID string         `json:"decisionId" jsonschema:"Decision to load" platform:"decision_ref"`
+		Body  map[string]any `json:"body" platform:"decision"`
+		Agent string         `json:"agentId,omitempty" platform:"agent_ref"`
+	}
+	raw, err := action.SchemaFor(in{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	props := decoded["properties"].(map[string]any)
+	dec := props["decisionId"].(map[string]any)
+	if dec["type"] != "string" || dec["x-platform-type"] != "decision_ref" {
+		t.Fatalf("decisionId: %#v", dec)
+	}
+	if dec["description"] != "Decision to load" {
+		t.Fatalf("description preserved: %#v", dec["description"])
+	}
+	body := props["body"].(map[string]any)
+	if body["type"] != "object" || body["x-platform-type"] != "decision" {
+		t.Fatalf("body: %#v", body)
+	}
+	agent := props["agentId"].(map[string]any)
+	if agent["x-platform-type"] != "agent_ref" {
+		t.Fatalf("agentId: %#v", agent)
+	}
+}
+
+func TestSchemaForPlatformUnknownRejected(t *testing.T) {
+	type bad struct {
+		X string `json:"x" platform:"not_a_type"`
+	}
+	if _, err := action.SchemaFor(bad{}); err == nil {
+		t.Fatal("expected error for unknown platform type")
+	}
+}
+
+func TestPlatformTypeIDsIncludesResources(t *testing.T) {
+	ids, err := action.PlatformTypeIDs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{"string": false, "decision": false, "decision_ref": false, "workflow_ref": false}
+	for _, id := range ids {
+		if _, ok := want[id]; ok {
+			want[id] = true
+		}
+	}
+	for id, ok := range want {
+		if !ok {
+			t.Fatalf("missing %s in PlatformTypeIDs", id)
+		}
+	}
+}
+
 func TestMainDescribeFlag(t *testing.T) {
 	dir := t.TempDir()
 	mod := filepath.Join(dir, "go.mod")
