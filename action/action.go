@@ -34,6 +34,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/jsonschema-go/jsonschema"
 )
@@ -527,8 +528,48 @@ func wantsDescribe(args []string) bool {
 	return false
 }
 
+// EnvTerminationMessagePath overrides the file that carries an action's error
+// to the workflow engine. Unset, it is the Kubernetes default.
+const EnvTerminationMessagePath = "GENAI_TERMINATION_MESSAGE_PATH"
+
+// defaultTerminationMessagePath is where Kubernetes reads a container's
+// termination message. The workflow engine shows that message as the step's
+// error; without it the step reads only "exit code 1".
+const defaultTerminationMessagePath = "/dev/termination-log"
+
+// maxTerminationMessageBytes is well under Kubernetes' 4096-byte limit.
+const maxTerminationMessageBytes = 3500
+
+// WriteTerminationMessage records msg as this container's termination message,
+// so the workflow engine reports the real reason for a failure. It only writes
+// when the file already exists (it does in a pod), so a local run is unaffected.
+func WriteTerminationMessage(msg string) {
+	path := os.Getenv(EnvTerminationMessagePath)
+	if path == "" {
+		path = defaultTerminationMessagePath
+	}
+	if _, err := os.Stat(path); err != nil {
+		return
+	}
+	_ = os.WriteFile(path, []byte(truncateUTF8(msg, maxTerminationMessageBytes)), 0o644)
+}
+
+// truncateUTF8 cuts s to at most max bytes without splitting a character.
+func truncateUTF8(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	cut := max
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut]
+}
+
 func fail(err error) {
-	fmt.Fprintln(os.Stderr, err.Error())
+	msg := err.Error()
+	fmt.Fprintln(os.Stderr, msg)
+	WriteTerminationMessage(msg)
 	os.Exit(1)
 }
 
